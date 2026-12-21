@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<script>(function(){var t=null;try{t=localStorage.getItem("gresik-tema")}catch(e){}if(t!=="light"&&t!=="dark")t=window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";document.documentElement.dataset.theme=t})();</script>
+<title>Rekap Jalan Kabupaten Gresik</title>
+<meta name="description" content="Aplikasi untuk mengelola data Jalan Kabupaten dan Jalan Poros Desa (JPD) di Kabupaten Gresik.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<style>
+:root{--bg:#f1f0ec;--surf:#fff;--ink:#1d2327;--mut:#667078;--line:#d9d8d2;--asp:#2b3136;--yel:#f2b705;--g:#2e9e5b;--b:#3b82c4;--a:#e8962a;--r:#c8372d;--acc:#1f5f8b;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#16191c;--surf:#20252a;--ink:#e8eaec;--mut:#98a2aa;--line:#363d44;--asp:#0f1113;--acc:#6bb0e0}}
+:root[data-theme="dark"]{--bg:#16191c;--surf:#20252a;--ink:#e8eaec;--mut:#98a2aa;--line:#363d44;--asp:#0f1113;--acc:#6bb0e0}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Archivo,system-ui,sans-serif}
+header{background:var(--asp);color:#fff;padding:22px 20px 26px}
+.wrap{max-width:1180px;margin:0 auto}
+h1{margin:0;font-size:26px;font-weight:800;letter-spacing:-.01em}
+header p{margin:4px 0 14px;color:#b9c1c7}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px;margin-top:14px}
+.card{background:rgba(255,255,255,.07);padding:14px;border-left:4px solid var(--yel)}
+.card h2{margin:0;font-size:16px;font-weight:600;color:#cfd6db}
+.pc b{font-size:38px;font-weight:800;line-height:1.1}
+.pc span{color:#b9c1c7;margin-left:6px}
+.up{color:#7fe0a3;font-weight:600;min-height:22px}
+.road{position:relative;display:flex;height:30px;border-radius:3px;overflow:hidden;background:#444;margin:8px 0}
+.road span{height:100%;transition:width .5s}
+.road::after{content:"";position:absolute;left:0;right:0;top:50%;border-top:2px dashed rgba(255,255,255,.55)}
+.st{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:#cfd6db}
+.leg{display:flex;gap:12px;font-size:12.5px;color:#cfd6db;flex-wrap:wrap;margin-top:12px}
+.leg i{display:inline-block;width:10px;height:10px;margin-right:4px;border-radius:2px}
+.tot{margin-top:12px;color:#cfd6db;font-size:14px}
+main{padding:18px 20px 40px;display:grid;gap:18px}
+.panel{background:var(--surf);border:1px solid var(--line);border-radius:6px;padding:14px}
+h3{margin:0 0 10px;font-size:18px;font-weight:800}
+.bar{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px;align-items:center}
+input,select,button,textarea{font:inherit;color:var(--ink);background:var(--surf);border:1px solid var(--line);border-radius:4px;padding:6px 9px}
+button{cursor:pointer;background:var(--acc);color:#fff;border-color:var(--acc);font-weight:600}
+button.sec{background:transparent;color:var(--ink);border-color:var(--line)}
+header select{background:#fff;color:#1d2327}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--yel);outline-offset:1px}
+.tw{overflow-x:auto;max-height:520px;overflow-y:auto}
+table{width:100%;border-collapse:collapse;font-size:13.5px;min-width:680px}
+th,td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th{position:sticky;top:0;background:var(--surf);font-weight:600;color:var(--mut)}
+th:first-child,td:first-child{text-align:left}
+td.n{white-space:normal;min-width:190px}
+td small{color:var(--mut);display:block}
+.tag{font-size:11px;padding:1px 6px;border-radius:3px;border:1px solid var(--line);color:var(--mut)}
+.note{color:var(--mut);font-size:13px}
+.err{color:var(--r);font-weight:600}
+.ok{color:var(--g);font-weight:600}
+.fg{display:grid;grid-template-columns:90px minmax(200px,1fr) 130px auto;gap:8px;margin-bottom:6px}
+@media(max-width:640px){.fg{grid-template-columns:1fr 1fr}.fg input:nth-child(2){grid-column:1/-1}}
+textarea{width:100%;min-height:90px;font:12px monospace}
+header .wrap{position:relative}
+header h1{padding-right:90px}
+#th{position:absolute;top:2px;right:0;display:flex;gap:2px;padding:2px;border:1px solid var(--line);border-radius:999px;background:var(--surf)}
+#th button{width:28px;height:28px;padding:0;border:0;border-radius:50%;background:transparent;color:var(--mut);display:grid;place-items:center}
+#th button svg{width:16px;height:16px;display:block}
+#th button[aria-pressed="true"]{background:var(--yel);color:#1d2327}
+#th button[data-t="dark"][aria-pressed="true"]{background:#4a5560;color:#fff}
+header .note{color:#b9c1c7}
+:root[data-theme="light"] header{background:#fff;color:#1d2327;border-bottom:1px solid var(--line)}
+:root[data-theme="light"] header p,:root[data-theme="light"] header .pc span,:root[data-theme="light"] header .st,:root[data-theme="light"] header .leg,:root[data-theme="light"] header .tot,:root[data-theme="light"] header .note{color:#556068}
+:root[data-theme="light"] header .card{background:#f1f0ec}
+:root[data-theme="light"] header .card h2{color:#3a4249}
+:root[data-theme="light"] header .up{color:#1b7a43}
+:root[data-theme="light"] header .road{background:#d4d3cc}
+:root[data-theme="light"] header .road::after{border-top-color:rgba(0,0,0,.35)}
+:root[data-theme="light"] header select{border-color:#c9c8c0}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<div id="th" role="group" aria-label="Tema tampilan"><button type="button" data-t="light" aria-pressed="false" aria-label="Tema terang"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.5" fill="currentColor"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg></button><button type="button" data-t="dark" aria-pressed="false" aria-label="Tema gelap"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg></button></div>
+<h1>Rekap Jalan Kabupaten Gresik</h1>
+<p>Aplikasi untuk mengelola data Jalan Kabupaten dan Jalan Poros Desa (JPD) di Kabupaten Gresik.</p>
+<select id="vw" aria-label="Kondisi yang ditampilkan"></select>
+<div class="cards" id="cards"></div>
+<div class="tot" id="tot"></div>
+<div class="leg"><span><i style="background:var(--g)"></i>Baik</span><span><i style="background:var(--b)"></i>Sedang</span><span><i style="background:var(--a)"></i>Rusak ringan</span><span><i style="background:var(--r)"></i>Rusak berat</span></div>
+</div></header>
+<main class="wrap">
+<section class="panel">
+<h3>Cari ruas</h3>
+<div class="bar">
+<input id="q" placeholder="Ketik nama ruas, ID, atau kecamatan" style="flex:1;min-width:220px" aria-label="Cari ruas">
+<select id="fk" aria-label="Klasifikasi"></select>
+<select id="so" aria-label="Urutkan"><option value="tm">Kerusakan terpanjang</option><option value="pct">Persen rusak tertinggi</option><option value="p">Ruas terpanjang</option><option value="n">Nama A-Z</option></select>
+</div>
+<div class="tw"><table><thead><tr><th>Ruas</th><th>Kelas Jalan</th><th>Panjang (km)</th><th>Mantap (km)</th><th>Tidak mantap (km)</th><th>Kemantapan</th><th></th></tr></thead><tbody id="tb"></tbody></table></div>
+<p class="note" id="cnt"></p>
+</section>
+<section class="panel">
+<h3>Forecasting penanganan</h3>
+<p class="note">Masukkan pekerjaan per tahun anggaran. Panjang yang ditangani dihitung memperbaiki kerusakan berat lebih dulu, lalu rusak ringan, dan menjadi kondisi baik.</p>
+<div class="fg">
+<input id="ft" type="number" value="2026" min="2000" max="2100" aria-label="Tahun anggaran">
+<input id="fr" list="dl" placeholder="Pilih atau ketik nama ruas" aria-label="Ruas">
+<input id="fm" type="number" min="1" step="1" placeholder="Panjang (m)" aria-label="Panjang dalam meter">
+<button id="fa">Tambah pekerjaan</button>
+</div>
+<datalist id="dl"></datalist>
+<div id="msg" class="note"></div>
+<div class="tw" style="max-height:260px;margin:10px 0"><table style="min-width:520px"><thead><tr><th>TA</th><th>Ruas</th><th>Kelas Jalan</th><th>Ditangani (m)</th><th></th></tr></thead><tbody id="eb"></tbody></table></div>
+<h3 style="font-size:16px">Dampak ke kemantapan</h3>
+<div class="tw" style="max-height:none"><table><thead><tr><th>TA</th><th>Ditangani (m)</th><th>Kabupaten</th><th>JPD</th><th>Gabungan</th></tr></thead><tbody id="rb"></tbody></table></div>
+<div class="bar" style="margin-top:8px"><select id="xy" aria-label="Tahun anggaran laporan"></select><input id="rin" value="Pemerintah Kabupaten Gresik" size="30" aria-label="Nama instansi pada kop laporan"><button id="bl">Unduh laporan (Word)</button><span id="xm2" class="note"></span></div>
+<p class="note">Laporan per tahun anggaran dalam format Word (.doc): ruas yang ditangani, panjangnya, serta kemantapan sebelum dan sesudah. Nama instansi pada kolom di atas dipakai sebagai kop.</p>
+</section>
+<section class="panel">
+<details open><summary><b>Impor data dari Excel</b></summary>
+<p class="note">Pilih file Excel (.xlsx, sheet pertama). Kolom wajib: id_ruas dan panjang_km. Kolom lain: klasifikasi (KABUPATEN atau JPD), nama_ruas, kecamatan, lebar_m, baik_km, sedang_km, rr_km, rb_km. Ruas dengan status_aktif selain AKTIF dilewati.</p>
+<div class="bar"><input type="file" id="fx" accept=".xlsx,.xls,.csv"><button class="sec" id="br">Kembalikan data contoh</button><span id="im" class="note"></span></div>
+</details>
+</section>
+</main>
+<script>
+var SAMPLE=[["KAB-001","Jl. KH. Wachid Hasyim",.51,10,.51,0,0,0],["KAB-002","Jl. Raden Santri",.25,10,.25,0,0,0],["KAB-003","Jl. HOS Cokro Aminoto",.07,12,.07,0,0,0],["KAB-004","Jl. Basuki Rahmat",.21,10,.21,0,0,0],["KAB-005","Jl. KH. Kholil",.73,6,.73,0,0,0],["KAB-006","Jl. YOS. Sudarso",.15,14,.15,0,0,0],["KAB-007","Jl. AKS. Tubun",.21,6,.21,0,0,0],["KAB-008","Jl. Nyi Ageng Pinatih",.22,6,0,0,.22,0],["KAB-009","Jl. Nyi Ageng Arem-Arem",.25,4,.25,0,0,0]];
+function sample(){return SAMPLE.map(function(r){return{id:r[0],kl:"KABUPATEN",nama:r[1],kec:"Gresik",p:r[2],l:r[3],baik:r[4],sedang:r[5],rr:r[6],rb:r[7]}})}
+var data=sample(),ent=[],view=0;
+try{var s=localStorage.getItem("gresik-jalan-v2");if(s){var o=JSON.parse(s);if(o&&o.data&&o.data.length){data=o.data;ent=o.ent||[];view=o.view||0}}}catch(e){}
+var $=function(i){return document.getElementById(i)};
+var esc=function(t){return String(t).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})};
+var f=function(n,d){d=d==null?2:d;return Number(n).toLocaleString("id-ID",{minimumFractionDigits:d,maximumFractionDigits:d})};
+var KL=["KABUPATEN","JPD"];
+function kls(){var a=KL.slice();data.forEach(function(r){if(a.indexOf(r.kl)<0)a.push(r.kl)});return a}
+function kname(k){return k==="KABUPATEN"?"Jalan Kabupaten":k==="JPD"?"Jalan JPD":"Jalan "+k}
+function years(){var y=[];ent.forEach(function(e){if(y.indexOf(e.t)<0)y.push(e.t)});return y.sort(function(a,b){return a-b})}
+function hmap(up){var m={};ent.forEach(function(e){if(e.t<=up)m[e.id]=(m[e.id]||0)+e.m/1000});return m}
+function state(r,H){var rb=Math.max(0,r.rb-H),rem=Math.max(0,H-r.rb),rr=Math.max(0,r.rr-rem);return{baik:r.baik+(r.rb-rb)+(r.rr-rr),sedang:r.sedang,rr:rr,rb:rb}}
+function summ(k,up){var hm=hmap(up),t={p:0,baik:0,sedang:0,rr:0,rb:0,n:0};
+data.forEach(function(r){if(k&&r.kl!==k)return;var s=state(r,hm[r.id]||0);t.p+=r.p;t.baik+=s.baik;t.sedang+=s.sedang;t.rr+=s.rr;t.rb+=s.rb;t.n++});
+t.m=t.baik+t.sedang;t.tm=t.rr+t.rb;t.pct=t.p>0?t.m/t.p*100:0;return t}
+function save(){try{localStorage.setItem("gresik-jalan-v2",JSON.stringify({data:data,ent:ent,view:view}))}catch(e){}}
+function bar(t){var P=t.p||1;return'<div class="road">'+[["baik","g"],["sedang","b"],["rr","a"],["rb","r"]].map(function(x){return'<span style="width:'+t[x[0]]/P*100+'%;background:var(--'+x[1]+')"></span>'}).join("")+'</div>'}
+function cards(){var ys=years();if(ys.indexOf(view)<0)view=0;
+$("vw").innerHTML='<option value="0">Kondisi saat ini</option>'+ys.map(function(y){return'<option value="'+y+'"'+(y===view?" selected":"")+'>Sesudah penanganan s.d. TA '+y+'</option>'}).join("");
+$("cards").innerHTML=kls().map(function(k){var b=summ(k,0);
+if(!b.n)return'<div class="card"><h2>'+kname(k)+'</h2><div class="pc"><b>-</b></div><p class="note">Belum ada data '+esc(k)+'. Impor file Excel di bagian bawah.</p></div>';
+var c=summ(k,view);
+return'<div class="card"><h2>'+kname(k)+'</h2><div class="pc"><b>'+f(c.pct)+'%</b><span>kemantapan</span></div><div class="up">'+(view?'Naik '+f(c.pct-b.pct)+' poin dari '+f(b.pct)+'%':"")+'</div>'+bar(c)+'<div class="st"><span>Panjang '+f(c.p)+' km</span><span>Mantap '+f(c.m)+' km</span><span>Tidak mantap '+f(c.tm)+' km</span><span>'+c.n+' ruas</span></div></div>'}).join("");
+var a=summ(null,0),c=summ(null,view);
+$("tot").textContent="Gabungan: "+f(c.p)+" km, kemantapan "+f(c.pct)+"%"+(view?" (naik "+f(c.pct-a.pct)+" poin dari "+f(a.pct)+"%)":"")}
+function rows(){var q=$("q").value.toLowerCase(),k=$("fk").value,hm=hmap(view),so=$("so").value;
+var a=data.filter(function(r){return(!k||r.kl===k)&&(!q||(r.nama+" "+r.id+" "+r.kec).toLowerCase().indexOf(q)>=0)}).map(function(r){var H=hm[r.id]||0,s=state(r,H),m=s.baik+s.sedang,tm=s.rr+s.rb;return{r:r,H:H,m:m,tm:tm,pct:r.p>0?m/r.p*100:0}});
+var key={tm:function(x){return x.tm},pct:function(x){return 100-x.pct},p:function(x){return x.r.p}}[so];
+a.sort(so==="n"?function(x,y){return x.r.nama.localeCompare(y.r.nama)}:function(x,y){return key(y)-key(x)});
+$("cnt").textContent=a.length+" ruas ditemukan"+(a.length>300?", 300 teratas ditampilkan.":".");
+$("tb").innerHTML=a.length?a.slice(0,300).map(function(x){var r=x.r;return'<tr><td class="n">'+esc(r.nama)+'<small>'+esc(r.id)+' · '+esc(r.kec)+'</small></td><td><span class="tag">'+esc(r.kl)+'</span></td><td>'+f(r.p,3)+'</td><td>'+f(x.m,3)+'</td><td>'+f(x.tm,3)+'</td><td>'+f(x.pct)+'%</td><td><button class="sec" data-pick="'+esc(r.id)+'">Rencanakan</button></td></tr>'}).join(""):'<tr><td colspan="7" class="note">Tidak ada ruas yang cocok. Ubah kata kunci atau filter.</td></tr>'}
+function label(r){return r.nama+" ("+r.id+")"}
+function find(v){v=String(v).trim().toLowerCase();return data.filter(function(r){return label(r).toLowerCase()===v||r.id.toLowerCase()===v})[0]||data.filter(function(r){return r.nama.toLowerCase()===v})[0]}
+function fore(){var ys=years();
+$("eb").innerHTML=ent.length?ent.slice().sort(function(a,b){return a.t-b.t}).map(function(e){var r=find(e.id)||{nama:e.id,kl:"-"};return'<tr><td>'+e.t+'</td><td>'+esc(r.nama)+'</td><td><span class="tag">'+esc(r.kl)+'</span></td><td>'+f(e.m,0)+'</td><td><button class="sec" data-del="'+e.k+'">Hapus</button></td></tr>'}).join(""):'<tr><td colspan="5" class="note">Belum ada pekerjaan. Isi tahun, ruas, dan panjang di atas.</td></tr>';
+$("rb").innerHTML=ys.length?ys.map(function(y,i){var pv=i?ys[i-1]:0,m=0;ent.forEach(function(e){if(e.t===y)m+=e.m});
+var cell=function(k){var a=summ(k,pv),b=summ(k,y);return a.n?f(a.pct)+'% → <b>'+f(b.pct)+'%</b> <span class="ok">(+'+f(b.pct-a.pct)+')</span>':"-"};
+return'<tr><td>'+y+'</td><td>'+f(m,0)+'</td><td>'+cell("KABUPATEN")+'</td><td>'+cell("JPD")+'</td><td>'+cell(null)+'</td></tr>'}).join(""):'<tr><td colspan="5" class="note">Hasil prediksi muncul setelah ada pekerjaan.</td></tr>';
+var xs=$("xy"),xv=xs.value;xs.innerHTML=ys.length?(ys.length>1?'<option value="all">Semua tahun anggaran</option>':'')+ys.map(function(y){return'<option value="'+y+'">TA '+y+'</option>'}).join(""):'<option value="">Belum ada pekerjaan</option>';if(xv&&xs.querySelector('option[value="'+xv+'"]'))xs.value=xv;
+$("dl").innerHTML=data.map(function(r){return'<option value="'+esc(label(r))+'">'}).join("")}
+function all(){cards();rows();fore();save()}
+$("vw").onchange=function(){view=+$("vw").value;all()};
+["q","fk","so"].forEach(function(i){$(i).addEventListener("input",rows)});
+$("fk").innerHTML='<option value="">Semua klasifikasi</option>';
+function fkOpts(){var v=$("fk").value;$("fk").innerHTML='<option value="">Semua klasifikasi</option>'+kls().map(function(k){return'<option'+(k===v?" selected":"")+'>'+esc(k)+'</option>'}).join("")}
+$("tb").addEventListener("click",function(e){var id=e.target.dataset.pick,r=id&&find(id);if(!r)return;$("fr").value=label(r);$("fm").focus();$("msg").textContent="";$("fa").scrollIntoView({block:"center"})});
+$("eb").addEventListener("click",function(e){var k=e.target.dataset.del;if(!k)return;ent=ent.filter(function(x){return String(x.k)!==k});all()});
+$("fa").onclick=function(){var t=parseInt($("ft").value,10),r=find($("fr").value),m=parseFloat($("fm").value),M=$("msg");M.className="err";
+if(!(t>=2000&&t<=2100)){M.textContent="Isi tahun anggaran yang valid, misalnya 2026.";return}
+if(!r){M.textContent="Ruas tidak ditemukan. Pilih dari daftar yang muncul saat mengetik.";return}
+if(!(m>0)){M.textContent="Isi panjang penanganan dalam meter.";return}
+var used=0;ent.forEach(function(e){if(e.id===r.id)used+=e.m});var rem=(r.rr+r.rb)*1000-used;
+if(m>rem+.5){M.textContent="Panjang melebihi sisa kerusakan ruas ini ("+f(Math.max(0,rem),0)+" m).";return}
+ent.push({t:t,id:r.id,m:m,k:Date.now()+Math.random()});view=t;all();M.className="ok";M.textContent="Ditambahkan: "+r.nama+", "+f(m,0)+" m pada TA "+t+".";$("fr").value="";$("fm").value=""};
+var num=function(v){if(typeof v==="number")return v;var n=parseFloat(String(v||"0").replace(",","."));return isNaN(n)?0:n};
+function load(objs){var d=[];objs.forEach(function(o){var g={};Object.keys(o).forEach(function(k){g[String(k).trim().toLowerCase()]=o[k]});
+var id=String(g.id_ruas||"").trim();if(!id||(g.status_aktif&&String(g.status_aktif).trim().toUpperCase()!=="AKTIF"))return;
+d.push({id:id,kl:String(g.klasifikasi||"KABUPATEN").trim().toUpperCase(),nama:String(g.nama_ruas||id).trim(),kec:String(g.kecamatan||"").trim(),p:num(g.panjang_km),l:num(g.lebar_m),baik:num(g.baik_km),sedang:num(g.sedang_km),rr:num(g.rr_km),rb:num(g.rb_km)})});
+if(!d.length){$("im").textContent="Tidak ada ruas terbaca. Pastikan baris judul memuat id_ruas dan panjang_km.";return}
+data=d;ent=ent.filter(function(e){return find(e.id)});fkOpts();all();$("im").textContent=d.length+" ruas dimuat."}
+$("fx").onchange=function(){var fl=this.files[0];if(!fl)return;if(typeof XLSX==="undefined"){$("im").textContent="Pembaca Excel gagal dimuat. Gunakan tempel dari Excel.";return}
+var rd=new FileReader();rd.onload=function(){try{var wb=XLSX.read(rd.result,{type:"array"});load(XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{defval:""}))}catch(e){$("im").textContent="File tidak bisa dibaca."}};rd.readAsArrayBuffer(fl)};
+$("br").onclick=function(){data=sample();ent=[];view=0;fkOpts();all();$("im").textContent="Data contoh dikembalikan."};
+var R3=function(x){return Math.round(x*1000)/1000},R2=function(x){return Math.round(x*100)/100};
+function rpt(y,first){
+var ins=esc(($("rin").value||"Pemerintah Kabupaten Gresik").trim());
+var pv=0;years().forEach(function(v){if(v<y)pv=v});
+var h0=hmap(pv),h1=hmap(y),per={},tot=0,nr=0;
+ent.forEach(function(e){if(e.t===y){if(!per[e.id])nr++;per[e.id]=(per[e.id]||0)+e.m;tot+=e.m}});
+var sm=kls().concat([null]).map(function(k){var a=summ(k,pv),b=summ(k,y),m=0;ent.forEach(function(e){var r=find(e.id);if(e.t===y&&r&&(!k||r.kl===k))m+=e.m});return{k:k,a:a,b:b,m:m}}).filter(function(x){return x.a.n});
+var nm=function(x){return x.k?kname(x.k):"Gabungan"};
+var g=sm.filter(function(x){return!x.k})[0];
+var h='<div'+(first?'':' style="page-break-before:always"')+'><p class="kop"><b>'+ins.toUpperCase()+'</b><br><span style="font-size:16pt"><b>LAPORAN PENANGANAN JALAN</b></span><br><b>Tahun Anggaran '+y+'</b></p>';
+if(g)h+='<p>Pada Tahun Anggaran '+y+' dilakukan penanganan pada <b>'+nr+' ruas</b> dengan total panjang <b>'+f(tot,0)+' m</b> ('+f(tot/1000,3)+' km). Penanganan ini menaikkan kemantapan jalan gabungan dari <b>'+f(g.a.pct)+'%</b> menjadi <b>'+f(g.b.pct)+'%</b>, atau naik '+f(g.b.pct-g.a.pct)+' poin.</p>';
+h+='<table><tr>'+sm.map(function(x){return'<td class="l" style="width:'+Math.floor(100/sm.length)+'%"><b>'+nm(x)+'</b><br><span style="font-size:16pt"><b>'+f(x.b.pct)+'%</b></span><br>dari '+f(x.a.pct)+'%, naik '+f(x.b.pct-x.a.pct)+' poin<br>Ditangani '+f(x.m,0)+' m</td>'}).join("")+'</tr></table>';
+h+='<h2>A. Rincian ruas yang ditangani</h2><table><tr><th>No</th><th>Nama ruas</th><th>Kecamatan</th><th>Panjang ruas (km)</th><th>Ditangani (m)</th><th>Kemantapan ruas sebelum (%)</th><th>Kemantapan ruas sesudah (%)</th></tr>';
+var n=0;
+kls().forEach(function(k){var rs=data.filter(function(r){return r.kl===k&&per[r.id]});if(!rs.length)return;var sub=0;
+h+='<tr><td colspan="7" class="l gh"><b>'+kname(k)+'</b></td></tr>';
+rs.forEach(function(r){var a=state(r,h0[r.id]||0),b=state(r,h1[r.id]||0),pc=function(s){return r.p>0?(s.baik+s.sedang)/r.p*100:0};n++;sub+=per[r.id];
+h+='<tr><td>'+n+'</td><td class="l">'+esc(r.nama)+'<br><span style="font-size:8pt;color:#555">'+esc(r.id)+'</span></td><td class="l">'+esc(r.kec)+'</td><td>'+f(r.p,3)+'</td><td>'+f(per[r.id],0)+'</td><td>'+f(pc(a))+'</td><td>'+f(pc(b))+'</td></tr>'});
+h+='<tr><td colspan="4" class="l gs">Jumlah '+kname(k)+'</td><td class="gs">'+f(sub,0)+'</td><td colspan="2" class="gs"></td></tr>'});
+h+='<tr><td colspan="4" class="l gs">TOTAL</td><td class="gs">'+f(tot,0)+'</td><td colspan="2" class="gs"></td></tr></table>';
+h+='<h2>B. Rekap kemantapan jalan</h2><table><tr><th>Kelas Jalan</th><th>Panjang total (km)</th><th>Kemantapan sebelum (%)</th><th>Ditangani (m)</th><th>Kemantapan sesudah (%)</th><th>Kenaikan (poin)</th></tr>'+sm.map(function(x){var c=x.k?'':' gs';return'<tr><td class="l'+c+'">'+nm(x)+'</td><td class="'+c+'">'+f(x.a.p,3)+'</td><td class="'+c+'">'+f(x.a.pct)+'</td><td class="'+c+'">'+f(x.m,0)+'</td><td class="'+c+'">'+f(x.b.pct)+'</td><td class="'+c+'">'+f(x.b.pct-x.a.pct)+'</td></tr>'}).join("")+'</table>';
+h+='<p style="font-size:9pt"><b>Catatan:</b> panjang yang ditangani dihitung menjadi kondisi baik, dengan prioritas rusak berat lalu rusak ringan. Kemantapan = (baik + sedang) ÷ panjang total.'+(pv?' Kondisi sebelum sudah memperhitungkan penanganan s.d. TA '+pv+'.':'')+'</p></div>';
+return h}
+var WCSS='@page WordSection1{size:21cm 29.7cm;margin:2cm}div.WordSection1{page:WordSection1}body{font-family:"Times New Roman",serif;font-size:11pt}p{margin:4pt 0}p.kop{text-align:center;border-bottom:3px double #000;padding-bottom:6pt;margin-bottom:10pt}h2{font-size:12pt;margin:14pt 0 4pt}table{border-collapse:collapse;width:100%}th,td{border:1px solid #666;padding:3pt 5pt;font-size:10pt;text-align:right;vertical-align:top}th{background:#e6e8ea;text-align:center}td.l{text-align:left}td.gh{background:#f1f2f3}td.gs{background:#e6e8ea;font-weight:bold}';
+$("bl").onclick=function(){var ys=years(),M=$("xm2"),v=$("xy").value;
+if(!ys.length){M.className="err";M.textContent="Belum ada pekerjaan. Tambahkan penanganan dulu.";return}
+var body=(v==="all"?ys:[+v]).map(function(y,i){return rpt(y,i===0)}).join("");
+var doc='<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40"><head><meta charset="utf-8"><title>Laporan Penanganan Jalan</title><!-'+'-[if gte mso 9]><xml><w:WordDocument><w:View>Print</w:View><w:Zoom>100</w:Zoom></w:WordDocument></xml><![endif]-'+'-><style>'+WCSS+'</style></head><body><div class="WordSection1">'+body+'</div></body></html>';
+var u=URL.createObjectURL(new Blob(["\ufeff",doc],{type:"application/msword"})),a=document.createElement("a");
+a.href=u;a.download="laporan-penanganan-jalan-gresik-"+(v==="all"?"semua-tahun":"TA-"+v)+".doc";document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u)},4000);
+M.className="ok";M.textContent="Laporan diunduh."};
+function thLabel(){var t=document.documentElement.dataset.theme;[].forEach.call($("th").children,function(b){b.setAttribute("aria-pressed",b.dataset.t===t)})}
+$("th").onclick=function(e){var b=e.target.closest("button");if(!b)return;document.documentElement.dataset.theme=b.dataset.t;try{localStorage.setItem("gresik-tema",b.dataset.t)}catch(x){}thLabel()};
+thLabel();
+fkOpts();all();
+</script>
+</body>
+</html>
