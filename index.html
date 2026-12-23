@@ -173,6 +173,7 @@ $("fa").onclick=function(){var t=parseInt($("ft").value,10),r=find($("fr").value
 if(!(t>=2000&&t<=2100)){M.textContent="Isi tahun anggaran yang valid, misalnya 2026.";return}
 if(!r){M.textContent="Ruas tidak ditemukan. Pilih dari daftar yang muncul saat mengetik.";return}
 if(!(m>0)){M.textContent="Isi panjang penanganan dalam meter.";return}
+if(m>r.p*1000+.5){M.textContent="Panjang yang Anda masukkan melebihi panjang total ruas ("+f(r.p*1000,0)+" m).";return}
 var used=0;ent.forEach(function(e){if(e.id===r.id)used+=e.m});var rem=(r.rr+r.rb)*1000-used;
 
 ent.push({t:t,id:r.id,m:m,k:Date.now()+Math.random()});view=t;all();M.textContent="";$("fr").value="";$("fm").value=""};
