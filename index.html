@@ -174,7 +174,7 @@ if(!(t>=2000&&t<=2100)){M.textContent="Isi tahun anggaran yang valid, misalnya 2
 if(!r){M.textContent="Ruas tidak ditemukan. Pilih dari daftar yang muncul saat mengetik.";return}
 if(!(m>0)){M.textContent="Isi panjang penanganan dalam meter.";return}
 var used=0;ent.forEach(function(e){if(e.id===r.id)used+=e.m});var rem=(r.rr+r.rb)*1000-used;
-if(rem>.5&&m>rem)m=Math.round(rem*1000)/1000;
+
 ent.push({t:t,id:r.id,m:m,k:Date.now()+Math.random()});view=t;all();M.textContent="";$("fr").value="";$("fm").value=""};
 var num=function(v){if(typeof v==="number")return v;var n=parseFloat(String(v||"0").replace(",","."));return isNaN(n)?0:n};
 function load(objs){var d=[];objs.forEach(function(o){var g={};Object.keys(o).forEach(function(k){g[String(k).trim().toLowerCase()]=o[k]});
@@ -197,18 +197,20 @@ var g=sm.filter(function(x){return!x.k})[0];
 var h='<div'+(first?'':' style="page-break-before:always"')+'><p class="kop"><b>'+ins.toUpperCase()+'</b><br><span style="font-size:16pt"><b>LAPORAN PENANGANAN JALAN</b></span><br><b>Tahun Anggaran '+y+'</b></p>';
 if(g)h+='<p>Pada Tahun Anggaran '+y+' dilakukan penanganan pada <b>'+nr+' ruas</b> dengan total panjang <b>'+f(tot,0)+' m</b> ('+f(tot/1000,3)+' km). Penanganan ini menaikkan kemantapan jalan gabungan dari <b>'+f(g.a.pct)+'%</b> menjadi <b>'+f(g.b.pct)+'%</b>, atau naik '+f(g.b.pct-g.a.pct)+' poin.</p>';
 h+='<table><tr>'+sm.map(function(x){return'<td class="l" style="width:'+Math.floor(100/sm.length)+'%"><b>'+nm(x)+'</b><br><span style="font-size:16pt"><b>'+f(x.b.pct)+'%</b></span><br>dari '+f(x.a.pct)+'%, naik '+f(x.b.pct-x.a.pct)+' poin<br>Ditangani '+f(x.m,0)+' m</td>'}).join("")+'</tr></table>';
-h+='<h2>A. Rincian ruas yang ditangani</h2><table><tr><th>No</th><th>Nama ruas</th><th>Kecamatan</th><th>Panjang ruas (km)</th><th>Ditangani (m)</th><th>Kemantapan ruas sebelum (%)</th><th>Kemantapan ruas sesudah (%)</th></tr>';
-var n=0;
-kls().forEach(function(k){var rs=data.filter(function(r){return r.kl===k&&per[r.id]});if(!rs.length)return;var sub=0;
-h+='<tr><td colspan="7" class="l gh"><b>'+kname(k)+'</b></td></tr>';
-rs.forEach(function(r){var a=state(r,h0[r.id]||0),b=state(r,h1[r.id]||0),pc=function(s){return r.p>0?(s.baik+s.sedang)/r.p*100:0};n++;sub+=per[r.id];
-h+='<tr><td>'+n+'</td><td class="l">'+esc(r.nama)+'<br><span style="font-size:8pt;color:#555">'+esc(r.id)+'</span></td><td class="l">'+esc(r.kec)+'</td><td>'+f(r.p,3)+'</td><td>'+f(per[r.id],0)+'</td><td>'+f(pc(a))+'</td><td>'+f(pc(b))+'</td></tr>'});
-h+='<tr><td colspan="4" class="l gs">Jumlah '+kname(k)+'</td><td class="gs">'+f(sub,0)+'</td><td colspan="2" class="gs"></td></tr>'});
-h+='<tr><td colspan="4" class="l gs">TOTAL</td><td class="gs">'+f(tot,0)+'</td><td colspan="2" class="gs"></td></tr></table>';
-h+='<h2>B. Rekap kemantapan jalan</h2><table><tr><th>Kelas Jalan</th><th>Panjang total (km)</th><th>Kemantapan sebelum (%)</th><th>Ditangani (m)</th><th>Kemantapan sesudah (%)</th><th>Kenaikan (poin)</th></tr>'+sm.map(function(x){var c=x.k?'':' gs';return'<tr><td class="l'+c+'">'+nm(x)+'</td><td class="'+c+'">'+f(x.a.p,3)+'</td><td class="'+c+'">'+f(x.a.pct)+'</td><td class="'+c+'">'+f(x.m,0)+'</td><td class="'+c+'">'+f(x.b.pct)+'</td><td class="'+c+'">'+f(x.b.pct-x.a.pct)+'</td></tr>'}).join("")+'</table>';
-h+='<p style="font-size:9pt"><b>Catatan:</b> panjang yang ditangani dihitung menjadi kondisi baik, dengan prioritas rusak berat lalu rusak ringan. Kemantapan = (baik + sedang) ÷ panjang total.'+(pv?' Kondisi sebelum sudah memperhitungkan penanganan s.d. TA '+pv+'.':'')+'</p></div>';
+h+='<h2>A. Rincian ruas yang ditangani</h2><table><tr><th>No</th><th>Nama ruas</th><th>Kecamatan</th><th>Panjang ruas (km)</th><th>Ditangani (m)</th><th>Mantap sebelum (km)</th><th>Mantap sesudah (km)</th><th>Tidak mantap sebelum (km)</th><th>Tidak mantap sesudah (km)</th><th>Kemantapan sebelum (%)</th><th>Kemantapan sesudah (%)</th></tr>';
+var n=0,GT={p:0,d:0,ma:0,mb:0,ta:0,tb:0};
+var srow=function(lbl,T,c){var q=function(x){return T.p>0?x/T.p*100:0};return'<tr><td colspan="3" class="l '+c+'">'+lbl+'</td><td class="'+c+'">'+f(T.p,3)+'</td><td class="'+c+'">'+f(T.d,0)+'</td><td class="'+c+'">'+f(T.ma,3)+'</td><td class="'+c+'">'+f(T.mb,3)+'</td><td class="'+c+'">'+f(T.ta,3)+'</td><td class="'+c+'">'+f(T.tb,3)+'</td><td class="'+c+'">'+f(q(T.ma))+'</td><td class="'+c+'">'+f(q(T.mb))+'</td></tr>'};
+kls().forEach(function(k){var rs=data.filter(function(r){return r.kl===k&&per[r.id]});if(!rs.length)return;var T={p:0,d:0,ma:0,mb:0,ta:0,tb:0};
+h+='<tr><td colspan="11" class="l gh"><b>'+kname(k)+'</b></td></tr>';
+rs.forEach(function(r){var a=state(r,h0[r.id]||0),b=state(r,h1[r.id]||0),ma=a.baik+a.sedang,mb=b.baik+b.sedang,ta=a.rr+a.rb,tb=b.rr+b.rb,pc=function(x){return r.p>0?x/r.p*100:0};n++;
+[T,GT].forEach(function(t){t.p+=r.p;t.d+=per[r.id];t.ma+=ma;t.mb+=mb;t.ta+=ta;t.tb+=tb});
+h+='<tr><td>'+n+'</td><td class="l">'+esc(r.nama)+'<br><span style="font-size:8pt;color:#555">'+esc(r.id)+'</span></td><td class="l">'+esc(r.kec)+'</td><td>'+f(r.p,3)+'</td><td>'+f(per[r.id],0)+'</td><td>'+f(ma,3)+'</td><td>'+f(mb,3)+'</td><td>'+f(ta,3)+'</td><td>'+f(tb,3)+'</td><td>'+f(pc(ma))+'</td><td>'+f(pc(mb))+'</td></tr>'});
+h+=srow('Jumlah '+kname(k),T,"gs")});
+h+=srow("TOTAL",GT,"gs")+'</table>';
+h+='<h2>B. Rekap kemantapan jalan</h2><table><tr><th>Kelas Jalan</th><th>Panjang total (km)</th><th>Ditangani (m)</th><th>Mantap sebelum (km)</th><th>Mantap sesudah (km)</th><th>Kemantapan sebelum (%)</th><th>Kemantapan sesudah (%)</th><th>Kenaikan (poin)</th></tr>'+sm.map(function(x){var c=x.k?'':' gs';return'<tr><td class="l'+c+'">'+nm(x)+'</td><td class="'+c+'">'+f(x.a.p,3)+'</td><td class="'+c+'">'+f(x.m,0)+'</td><td class="'+c+'">'+f(x.a.m,3)+'</td><td class="'+c+'">'+f(x.b.m,3)+'</td><td class="'+c+'">'+f(x.a.pct)+'</td><td class="'+c+'">'+f(x.b.pct)+'</td><td class="'+c+'">'+f(x.b.pct-x.a.pct)+'</td></tr>'}).join("")+'</table>';
+h+='<p style="font-size:9pt"><b>Catatan:</b> panjang ditangani ditulis sesuai yang diinput, sedangkan perhitungan kemantapan hanya memperhitungkan sebatas panjang yang rusak. Panjang yang ditangani dihitung menjadi kondisi baik, dengan prioritas rusak berat lalu rusak ringan. Kemantapan = (baik + sedang) ÷ panjang total.'+(pv?' Kondisi sebelum sudah memperhitungkan penanganan s.d. TA '+pv+'.':'')+'</p></div>';
 return h}
-var WCSS='@page WordSection1{size:21cm 29.7cm;margin:2cm}div.WordSection1{page:WordSection1}body{font-family:"Times New Roman",serif;font-size:11pt}p{margin:4pt 0}p.kop{text-align:center;border-bottom:3px double #000;padding-bottom:6pt;margin-bottom:10pt}h2{font-size:12pt;margin:14pt 0 4pt}table{border-collapse:collapse;width:100%}th,td{border:1px solid #666;padding:3pt 5pt;font-size:10pt;text-align:right;vertical-align:top}th{background:#e6e8ea;text-align:center}td.l{text-align:left}td.gh{background:#f1f2f3}td.gs{background:#e6e8ea;font-weight:bold}';
+var WCSS='@page WordSection1{size:29.7cm 21cm;mso-page-orientation:landscape;margin:1.5cm}div.WordSection1{page:WordSection1}body{font-family:"Times New Roman",serif;font-size:11pt}p{margin:4pt 0}p.kop{text-align:center;border-bottom:3px double #000;padding-bottom:6pt;margin-bottom:10pt}h2{font-size:12pt;margin:14pt 0 4pt}table{border-collapse:collapse;width:100%}th,td{border:1px solid #666;padding:3pt 4pt;font-size:9pt;text-align:right;vertical-align:top}th{background:#e6e8ea;text-align:center}td.l{text-align:left}td.gh{background:#f1f2f3}td.gs{background:#e6e8ea;font-weight:bold}';
 $("bl").onclick=function(){var ys=years(),M=$("xm2"),v=$("xy").value;
 if(!ys.length){M.className="err";M.textContent="Belum ada pekerjaan. Tambahkan penanganan dulu.";return}
 var body=(v==="all"?ys:[+v]).map(function(y,i){return rpt(y,i===0)}).join("");
