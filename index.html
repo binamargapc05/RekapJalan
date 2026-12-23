@@ -48,6 +48,7 @@ th,td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:right;white
 th{position:sticky;top:0;background:var(--surf);font-weight:600;color:var(--mut)}
 th:first-child,td:first-child{text-align:left}
 td.n{white-space:normal;min-width:190px}
+#tb td:nth-child(2),#tb td:nth-child(3),th:nth-child(2),th:nth-child(3){text-align:left}
 td small{color:var(--mut);display:block}
 .tag{font-size:11px;padding:1px 6px;border-radius:3px;border:1px solid var(--line);color:var(--mut)}
 .note{color:var(--mut);font-size:13px}
@@ -92,7 +93,7 @@ header .note{color:#b9c1c7}
 <select id="fk" aria-label="Klasifikasi"></select>
 <select id="so" aria-label="Urutkan"><option value="tm">Kerusakan terpanjang</option><option value="pct">Persen rusak tertinggi</option><option value="p">Ruas terpanjang</option><option value="n">Nama A-Z</option></select>
 </div>
-<div class="tw"><table><thead><tr><th>Ruas</th><th>Kelas Jalan</th><th>Panjang (km)</th><th>Mantap (km)</th><th>Tidak mantap (km)</th><th>Kemantapan</th><th></th></tr></thead><tbody id="tb"></tbody></table></div>
+<div class="tw"><table><thead><tr><th>Ruas</th><th>Kecamatan</th><th>Kelas Jalan</th><th>Panjang (km)</th><th>Mantap (km)</th><th>Tidak mantap (km)</th><th>Kemantapan</th><th></th></tr></thead><tbody id="tb"></tbody></table></div>
 <p class="note" id="cnt"></p>
 </section>
 <section class="panel">
@@ -151,7 +152,7 @@ var a=data.filter(function(r){return(!k||r.kl===k)&&(!q||(r.nama+" "+r.id+" "+r.
 var key={tm:function(x){return x.tm},pct:function(x){return 100-x.pct},p:function(x){return x.r.p}}[so];
 a.sort(so==="n"?function(x,y){return x.r.nama.localeCompare(y.r.nama)}:function(x,y){return key(y)-key(x)});
 $("cnt").textContent=a.length+" ruas ditemukan"+(a.length>300?", 300 teratas ditampilkan.":".");
-$("tb").innerHTML=a.length?a.slice(0,300).map(function(x){var r=x.r;return'<tr><td class="n">'+esc(r.nama)+'<small>'+esc(r.id)+' · '+esc(r.kec)+'</small></td><td><span class="tag">'+esc(r.kl)+'</span></td><td>'+f(r.p,3)+'</td><td>'+f(x.m,3)+'</td><td>'+f(x.tm,3)+'</td><td>'+f(x.pct)+'%</td><td><button class="sec" data-pick="'+esc(r.id)+'">Rencanakan</button></td></tr>'}).join(""):'<tr><td colspan="7" class="note">Tidak ada ruas yang cocok. Ubah kata kunci atau filter.</td></tr>'}
+$("tb").innerHTML=a.length?a.slice(0,300).map(function(x){var r=x.r;return'<tr><td class="n">'+esc(r.nama)+'<small>'+esc(r.id)+'</small></td><td>'+esc(r.kec||"-")+'</td><td><span class="tag">'+esc(r.kl)+'</span></td><td>'+f(r.p,3)+'</td><td>'+f(x.m,3)+'</td><td>'+f(x.tm,3)+'</td><td>'+f(x.pct)+'%</td><td><button class="sec" data-pick="'+esc(r.id)+'">Rencanakan</button></td></tr>'}).join(""):'<tr><td colspan="8" class="note">Tidak ada ruas yang cocok. Ubah kata kunci atau filter.</td></tr>'}
 function label(r){return r.nama+" ("+r.id+")"}
 function find(v){v=String(v).trim().toLowerCase();return data.filter(function(r){return label(r).toLowerCase()===v||r.id.toLowerCase()===v})[0]||data.filter(function(r){return r.nama.toLowerCase()===v})[0]}
 function fore(){var ys=years();
