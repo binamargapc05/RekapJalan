@@ -174,8 +174,8 @@ if(!(t>=2000&&t<=2100)){M.textContent="Isi tahun anggaran yang valid, misalnya 2
 if(!r){M.textContent="Ruas tidak ditemukan. Pilih dari daftar yang muncul saat mengetik.";return}
 if(!(m>0)){M.textContent="Isi panjang penanganan dalam meter.";return}
 var used=0;ent.forEach(function(e){if(e.id===r.id)used+=e.m});var rem=(r.rr+r.rb)*1000-used;
-if(m>rem+.5){M.textContent="Panjang melebihi sisa kerusakan ruas ini ("+f(Math.max(0,rem),0)+" m).";return}
-ent.push({t:t,id:r.id,m:m,k:Date.now()+Math.random()});view=t;all();M.className="ok";M.textContent="Ditambahkan: "+r.nama+", "+f(m,0)+" m pada TA "+t+".";$("fr").value="";$("fm").value=""};
+if(rem>.5&&m>rem)m=Math.round(rem*1000)/1000;
+ent.push({t:t,id:r.id,m:m,k:Date.now()+Math.random()});view=t;all();M.textContent="";$("fr").value="";$("fm").value=""};
 var num=function(v){if(typeof v==="number")return v;var n=parseFloat(String(v||"0").replace(",","."));return isNaN(n)?0:n};
 function load(objs){var d=[];objs.forEach(function(o){var g={};Object.keys(o).forEach(function(k){g[String(k).trim().toLowerCase()]=o[k]});
 var id=String(g.id_ruas||"").trim();if(!id||(g.status_aktif&&String(g.status_aktif).trim().toUpperCase()!=="AKTIF"))return;
